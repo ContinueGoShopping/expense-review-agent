@@ -1,0 +1,19 @@
+# 默认排除整个工作区，只开放 API 运行、初始化及构建检查所需的文件。
+# .local_archive/ 和 .runtime/ 均不在以下精确白名单内。
+**
+!requirements-api.txt
+!app/__init__.py
+!app/api_models.py
+!app/audit.py
+!app/auth.py
+!app/database.py
+!app/main.py
+!app/materials.py
+!app/reviews.py
+!app/workflow.py
+!app/tools/__init__.py
+!app/tools/claims.py
+!app/tools/claim_status.py
+!scripts/__init__.py
+!scripts/check_sqlite.py
+!scripts/service_setup.py

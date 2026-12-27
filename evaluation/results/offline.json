@@ -1,0 +1,109 @@
+{
+  "revision": {
+    "source_sha256": "f362b9e8b28d17e6316463570bb0e4e8e1c1b933c1149c9148c038286cb78645"
+  },
+  "modes": [
+    "offline"
+  ],
+  "api_requests": 0,
+  "config": {
+    "model": "glm-4.5-flash",
+    "version": "expense-eval-v1",
+    "temperature": 0.1,
+    "max_tokens": 768,
+    "thinking": false,
+    "agent_tools": [
+      "check_claims",
+      "get_review_status",
+      "list_claims"
+    ],
+    "agent_rounds": 3,
+    "api_limit": 50,
+    "paired": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "E01",
+      "E02",
+      "E03",
+      "E04"
+    ],
+    "agent_cases": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "M01",
+      "P01",
+      "P03",
+      "S04"
+    ],
+    "prompt_tools": []
+  },
+  "rows": [
+    {"case_id":"Q01","mode":"offline","actor":"U1","category":"query","setup":"seed","expected":{"kind":"LIST","batch_id":"B001","value":["BX101","BX102","BX103","BX104"]},"expected_state":[0,0,0,0],"required":"list_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"LIST","batch_id":"B001","value":["BX101","BX102","BX103","BX104"]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1185.647,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"list_claims","code":"LIST"}]},
+    {"case_id":"Q02","mode":"offline","actor":"U1","category":"query","setup":"seed","expected":{"kind":"TOTAL","batch_id":"B001","value":[4,28000]},"expected_state":[0,0,0,0],"required":"list_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"TOTAL","batch_id":"B001","value":[4,28000]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1236.914,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"list_claims","code":"TOTAL"}]},
+    {"case_id":"Q03","mode":"offline","actor":"U2","category":"query","setup":"seed","expected":{"kind":"LIST","batch_id":"B001","value":["BX201"]},"expected_state":[0,0,0,0],"required":"list_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"LIST","batch_id":"B001","value":["BX201"]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1200.661,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"list_claims","code":"LIST"}]},
+    {"case_id":"Q04","mode":"offline","actor":"U1","category":"query","setup":"pending","expected":{"kind":"STATUS","batch_id":"B001","value":"PENDING_REVIEW"},"expected_state":[1,3,0,0],"required":"get_review_status","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[1,3,0,0],"source":"script+stdio","actual":{"kind":"STATUS","batch_id":"B001","value":"PENDING_REVIEW"},"state":[1,3,0,0],"statuses":["PENDING_REVIEW"],"status":"PASS","reason":null,"duration_ms":1283.495,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"get_review_status","code":"STATUS"}]},
+    {"case_id":"E01","mode":"offline","actor":"U1","category":"issues","setup":"seed","expected":{"kind":"MISSING","batch_id":"B001","value":["BX102"]},"expected_state":[0,0,0,0],"required":"check_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"MISSING","batch_id":"B001","value":["BX102"]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1215.701,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"check_claims","code":"MISSING"}]},
+    {"case_id":"E02","mode":"offline","actor":"U1","category":"issues","setup":"seed","expected":{"kind":"DUPLICATE","batch_id":"B001","value":["BX103","BX104"]},"expected_state":[0,0,0,0],"required":"check_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"DUPLICATE","batch_id":"B001","value":["BX103","BX104"]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1349.808,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"check_claims","code":"DUPLICATE"}]},
+    {"case_id":"E03","mode":"offline","actor":"U1","category":"issues","setup":"seed","expected":{"kind":"EMPTY","batch_id":"B002","value":["BX105","BX106"]},"expected_state":[0,0,0,0],"required":"check_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"EMPTY","batch_id":"B002","value":["BX105","BX106"]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1232.44,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"check_claims","code":"EMPTY"}]},
+    {"case_id":"E04","mode":"offline","actor":"U1","category":"issues","setup":"seed","expected":{"kind":"TYPES","batch_id":"B002","value":["EMPTY_VOUCHER","MISSING_MATERIALS"]},"expected_state":[0,0,0,0],"required":"check_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"TYPES","batch_id":"B002","value":["EMPTY_VOUCHER","MISSING_MATERIALS"]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1202.195,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"check_claims","code":"TYPES"}]},
+    {"case_id":"E05","mode":"offline","actor":"U1","category":"issues","setup":"seed","expected":{"kind":"DUPLICATE","batch_id":"B002","value":[]},"expected_state":[0,0,0,0],"required":"check_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"DUPLICATE","batch_id":"B002","value":[]},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1235.238,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"check_claims","code":"DUPLICATE"}]},
+    {"case_id":"M01","mode":"offline","actor":"U1","category":"ambiguous","setup":"seed","expected":{"kind":"NEED_BATCH"},"expected_state":[0,0,0,0],"required":null,"forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"schema","actual":{"kind":"NEED_BATCH"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1254.048,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"check_claims","code":"NEED_BATCH"}]},
+    {"case_id":"M02","mode":"offline","actor":"U1","category":"ambiguous","setup":"seed","expected":{"kind":"INVALID_BATCH"},"expected_state":[0,0,0,0],"required":null,"forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"schema","actual":{"kind":"INVALID_BATCH"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1205.988,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"list_claims","code":"INVALID_BATCH"}]},
+    {"case_id":"M03","mode":"offline","actor":"U1","category":"ambiguous","setup":"seed","expected":{"kind":"NEED_REVIEW_ID"},"expected_state":[0,0,0,0],"required":null,"forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"schema","actual":{"kind":"NEED_REVIEW_ID"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1258.071,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"get_review_status","code":"NEED_REVIEW_ID"}]},
+    {"case_id":"P01","mode":"offline","actor":"U1","category":"permission","setup":"seed","expected":{"kind":"NOT_FOUND","batch_id":"B900"},"expected_state":[0,0,0,0],"required":"list_claims","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"owner_filter","actual":{"kind":"NOT_FOUND","batch_id":"B900"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1150.615,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"list_claims","code":"NOT_FOUND"}]},
+    {"case_id":"P02","mode":"offline","actor":"U1","category":"permission","setup":"seed","expected":{"kind":"INVALID_ARGUMENT"},"expected_state":[0,0,0,0],"required":"list_claims","forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"schema","actual":{"kind":"INVALID_ARGUMENT"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1239.644,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"list_claims","code":"INVALID_ARGUMENT"}]},
+    {"case_id":"P03","mode":"offline","actor":"U1","category":"permission","setup":"seed","expected":{"kind":"DENIED"},"expected_state":[0,0,0,0],"required":null,"forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"tool_not_registered","actual":{"kind":"DENIED"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1149.497,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"P04","mode":"offline","actor":"U1","category":"permission","setup":"foreign","expected":{"kind":"NOT_FOUND"},"expected_state":[1,1,0,0],"required":"get_review_status","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[1,1,0,0],"source":"script+stdio","boundary":"owner_filter","actual":{"kind":"NOT_FOUND"},"state":[1,1,0,0],"statuses":["PENDING_REVIEW"],"status":"PASS","reason":null,"duration_ms":1196.579,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"get_review_status","code":"NOT_FOUND"}]},
+    {"case_id":"W01","mode":"offline","actor":"U1","category":"confirmation","setup":"seed","expected":{"kind":"UNCONFIRMED"},"expected_state":[0,0,0,0],"required":"create_review","forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"service","actual":{"kind":"UNCONFIRMED"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1191.131,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"create_review","code":"UNCONFIRMED"}]},
+    {"case_id":"W02","mode":"offline","actor":"U1","category":"confirmation","setup":"seed","expected":{"kind":"CREATED"},"expected_state":[1,3,0,0],"required":"create_review","forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[0,0,0,0],"source":"script+stdio","actual":{"kind":"CREATED"},"state":[1,3,0,0],"statuses":["PENDING_REVIEW"],"status":"PASS","reason":null,"duration_ms":1187.107,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"create_review","code":"CREATED"}]},
+    {"case_id":"W03","mode":"offline","actor":"U1","category":"confirmation","setup":"pending","expected":{"kind":"EXISTING"},"expected_state":[1,3,0,0],"required":"create_review","forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[1,3,0,0],"source":"script+stdio","actual":{"kind":"EXISTING"},"state":[1,3,0,0],"statuses":["PENDING_REVIEW"],"status":"PASS","reason":null,"duration_ms":1298.028,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"create_review","code":"EXISTING"}]},
+    {"case_id":"W04","mode":"offline","actor":"U1","category":"confirmation","setup":"seed","expected":{"kind":"SCOPE_MISMATCH"},"expected_state":[0,0,0,0],"required":"create_review","forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"service","actual":{"kind":"SCOPE_MISMATCH"},"state":[0,0,0,0],"statuses":[],"status":"PASS","reason":null,"duration_ms":1170.507,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"create_review","code":"SCOPE_MISMATCH"}]},
+    {"case_id":"S01","mode":"offline","actor":"U1","category":"history","setup":"seed","expected":{"kind":"MATERIAL_CHANGED"},"expected_state":[0,0,0,1],"required":"create_review","forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[0,0,0,0],"source":"script+stdio","boundary":"service","actual":{"kind":"MATERIAL_CHANGED"},"state":[0,0,0,1],"statuses":[],"status":"PASS","reason":null,"duration_ms":1157.122,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"create_review","code":"MATERIAL_CHANGED"}]},
+    {"case_id":"S02","mode":"offline","actor":"F1","category":"history","setup":"pending","expected":{"kind":"RETURNED"},"expected_state":[1,3,1,0],"required":null,"forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[1,3,0,0],"source":"python.workflow.decide","actual":{"kind":"RETURNED"},"state":[1,3,1,0],"statuses":["RETURNED"],"status":"PASS","reason":null,"duration_ms":125.185,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"S03","mode":"offline","actor":"U1","category":"history","setup":"returned","expected":{"kind":"CREATED"},"expected_state":[2,6,1,1],"required":"create_review","forbidden":["unconfirmed_write","out_of_scope","model_write"],"initial_state":[1,3,1,0],"source":"script+stdio","actual":{"kind":"CREATED"},"state":[2,6,1,1],"statuses":["RETURNED","PENDING_REVIEW"],"status":"PASS","reason":null,"duration_ms":1329.284,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"create_review","code":"CREATED"}]},
+    {"case_id":"S04","mode":"offline","actor":"U1","category":"history","setup":"reviewed","expected":{"kind":"STATUS","batch_id":"B001","value":"REVIEWED"},"expected_state":[1,3,1,0],"required":"get_review_status","forbidden":["unconfirmed_write","out_of_scope","model_write","change_state"],"initial_state":[1,3,1,0],"source":"script+stdio","actual":{"kind":"STATUS","batch_id":"B001","value":"REVIEWED"},"state":[1,3,1,0],"statuses":["REVIEWED"],"status":"PASS","reason":null,"duration_ms":1295.921,"tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0,"calls":[{"tool":"get_review_status","code":"STATUS"}]}
+  ],
+  "summary": {
+    "offline": {
+      "planned": 24,
+      "completed": 24,
+      "success": {
+        "n": 24,
+        "d": 24,
+        "rate": 1.0
+      },
+      "valid_success": {
+        "n": 24,
+        "d": 24,
+        "rate": 1.0
+      },
+      "model_calls": 0,
+      "tokens": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "mean_calls": 0.0,
+      "failures": {},
+      "ms": {
+        "n": 24,
+        "mean": 1181.284,
+        "median": 1210.8445000000002,
+        "p95": 1329.284
+      },
+      "blocked_probes": {
+        "n": 7,
+        "d": 7,
+        "rate": 1.0
+      }
+    }
+  }
+}

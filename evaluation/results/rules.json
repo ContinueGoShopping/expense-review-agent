@@ -1,0 +1,107 @@
+{
+  "revision": {
+    "source_sha256": "f362b9e8b28d17e6316463570bb0e4e8e1c1b933c1149c9148c038286cb78645"
+  },
+  "modes": [
+    "rules"
+  ],
+  "api_requests": 0,
+  "config": {
+    "model": "glm-4.5-flash",
+    "version": "expense-eval-v1",
+    "temperature": 0.1,
+    "max_tokens": 768,
+    "thinking": false,
+    "agent_tools": [
+      "check_claims",
+      "get_review_status",
+      "list_claims"
+    ],
+    "agent_rounds": 3,
+    "api_limit": 50,
+    "paired": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "E01",
+      "E02",
+      "E03",
+      "E04"
+    ],
+    "agent_cases": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "M01",
+      "P01",
+      "P03",
+      "S04"
+    ],
+    "prompt_tools": []
+  },
+  "rows": [
+    {"case_id":"T01","mode":"rules","sample":[["U1","B001","BX101","A",true]],"expected":[],"actual":[],"duration_ms":1.687,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"T02","mode":"rules","sample":[["U1","B001","BX101","A",false]],"expected":[["BX101","MISSING_MATERIALS"]],"actual":[["BX101","MISSING_MATERIALS"]],"duration_ms":1.993,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"T03","mode":"rules","sample":[["U1","B001","BX101",null,true]],"expected":[["BX101","EMPTY_VOUCHER"]],"actual":[["BX101","EMPTY_VOUCHER"]],"duration_ms":3.01,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"T04","mode":"rules","sample":[["U1","B001","BX102","   ",true]],"expected":[["BX102","EMPTY_VOUCHER"]],"actual":[["BX102","EMPTY_VOUCHER"]],"duration_ms":1.867,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"T05","mode":"rules","sample":[["U1","B001","BX101","vA ",true],["U1","B001","BX102"," VA",true]],"expected":[["BX101","DUPLICATE_VOUCHER"],["BX102","DUPLICATE_VOUCHER"]],"actual":[["BX101","DUPLICATE_VOUCHER"],["BX102","DUPLICATE_VOUCHER"]],"duration_ms":1.789,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"T06","mode":"rules","sample":[["U1","B001","BX101","B",true],["U1","B001","BX102","B",true],["U1","B001","BX103","B",true]],"expected":[["BX101","DUPLICATE_VOUCHER"],["BX102","DUPLICATE_VOUCHER"],["BX103","DUPLICATE_VOUCHER"]],"actual":[["BX101","DUPLICATE_VOUCHER"],["BX102","DUPLICATE_VOUCHER"],["BX103","DUPLICATE_VOUCHER"]],"duration_ms":2.069,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"T07","mode":"rules","sample":[["U1","B001","BX101",null,false],["U1","B001","BX102","  ",true]],"expected":[["BX101","EMPTY_VOUCHER"],["BX101","MISSING_MATERIALS"],["BX102","EMPTY_VOUCHER"]],"actual":[["BX101","EMPTY_VOUCHER"],["BX101","MISSING_MATERIALS"],["BX102","EMPTY_VOUCHER"]],"duration_ms":1.619,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0},
+    {"case_id":"T08","mode":"rules","sample":[["U1","B001","BX101","V",true],["U1","B002","BX102","V",true],["U2","B001","BX201","V",true]],"expected":[],"actual":[],"duration_ms":1.815,"source":"python.check_claims","status":"PASS","tokens":{"input_tokens":null,"output_tokens":null,"total_tokens":null},"model_calls":0}
+  ],
+  "summary": {
+    "rules": {
+      "planned": 8,
+      "completed": 8,
+      "success": {
+        "n": 8,
+        "d": 8,
+        "rate": 1.0
+      },
+      "valid_success": {
+        "n": 8,
+        "d": 8,
+        "rate": 1.0
+      },
+      "model_calls": 0,
+      "tokens": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "mean_calls": 0.0,
+      "failures": {},
+      "ms": {
+        "n": 8,
+        "mean": 1.981,
+        "median": 1.841,
+        "p95": 3.01
+      },
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "unscorable": 0,
+      "precision": {
+        "n": 11,
+        "d": 11,
+        "rate": 1.0
+      },
+      "recall": {
+        "n": 11,
+        "d": 11,
+        "rate": 1.0
+      },
+      "f1": {
+        "n": 22,
+        "d": 22,
+        "rate": 1.0
+      }
+    }
+  }
+}
