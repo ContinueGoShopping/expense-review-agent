@@ -174,7 +174,7 @@ def test_demo_confirm_recover_status(tmp_path, monkeypatch, capsys):
     assert rid not in capsys.readouterr().out
 
 
-def test_chat_read_only_and_exit(tmp_path, monkeypatch):
+def test_chat_read_only_and_exit(tmp_path, monkeypatch, capsys):
     from scripts import review_agent, run_agent
     path = tmp_path/"claims.sqlite3"
     database.initialize(path)
@@ -207,3 +207,129 @@ def test_chat_read_only_and_exit(tmp_path, monkeypatch):
     asyncio.run(demo.chat(path, "U1"))
     assert list(prompts) == []
     assert closed == [True] and review_host.counts(path) == (0,0)
+    # 服务有事件，但模拟回答缺少关联消息，不能把事件当作本轮回答的依据。
+    output = capsys.readouterr().out
+    assert "业务事实未经核验" in output and "本轮只读查询" not in output
+
+
+def test_agent_runner_check_claims_stdio(tmp_path):
+    from nanobot.providers.base import LLMProvider, LLMResponse, ToolCallRequest
+    from app.telemetry import chain
+    from scripts import review_agent
+
+    path = tmp_path / "agent.sqlite3"
+    database.initialize(path)
+    expected = {"mcp_expense_list_claims", "mcp_expense_check_claims", "mcp_expense_get_review_status"}
+    args = {"batch_id": "B001"}
+
+    class LocalProvider(LLMProvider):
+        rounds = 0
+
+        def get_default_model(self):
+            return "offline"
+
+        async def chat(self, messages, tools=None, **kwargs):
+            self.rounds += 1
+            assert {t["function"]["name"] for t in tools} == expected
+            if self.rounds == 1:
+                call = ToolCallRequest("call_check", "mcp_expense_check_claims", args)
+                return LLMResponse(content=None, tool_calls=[call], finish_reason="tool_calls")
+            reply = messages[-1]
+            assert reply["role"] == "tool" and reply["tool_call_id"] == "call_check"
+            report = json.loads(reply["content"])
+            assert report["batch_id"] == "B001" and report["checked"] == 4
+            assert [(i["claim_id"], i["type"]) for i in report["issues"]] == [
+                ("BX102", "MISSING_MATERIALS"), ("BX103", "DUPLICATE_VOUCHER"),
+                ("BX104", "DUPLICATE_VOUCHER")]
+            return LLMResponse(content=f"共 {report['issue_count']} 条异常")
+
+    async def run():
+        provider = LocalProvider(provider_name="local")
+        try:
+            async with review_agent.registry(path, "U1") as (cfg, tools):
+                assert set(tools.tool_names) == expected
+                assert tools.get("mcp_expense_create_review") is None
+                result = await review_agent.question(cfg, tools, "核验 B001", review_agent.PROMPT,
+                                                     provider=provider)
+                assert provider.rounds == 2 and not result.error and result.stop_reason == "completed"
+                assert result.final_content == "共 3 条异常"
+                return result.messages
+        finally:
+            await provider.aclose()
+
+    messages = asyncio.run(run())
+    event, = [json.loads(line) for line in (tmp_path/"server.jsonl").read_text("utf8").splitlines()]
+    call, = chain(messages, [event], "U1")
+    assert call["linked"] and call["tool_call_id"] == "call_check" and call["args"] == args
+    assert call["trace"] == event["trace"] and event["tool"] == "check_claims"
+    assert event["code"] == "OK" and event["batch_id"] == "B001"
+    assert review_host.counts(path) == (0, 0)
+
+
+def test_chat_evidence_and_read_only_notice(tmp_path, monkeypatch, capsys):
+    from nanobot.providers.base import LLMProvider, LLMResponse, ToolCallRequest
+    from app import reviews
+    from scripts import run_agent, settings
+
+    path = tmp_path / "chat.sqlite3"
+    database.initialize(path)
+    preview = reviews.preview(path, "U1", "B001")
+    grant = review_host.confirm("U1", preview, lambda _: "确认提交 B001")
+    rid = reviews.create_review(path, "U1", "B001", grant)["review_id"]
+    before = review_host.counts(path)
+    assert before == (1, 3)
+    cases = [
+        ("提交 B001", None, "已提交 B001"),
+        ("查缺材料", None, "请补充批次号"),
+        ("核验 B001", "check_claims", "发现 3 条异常"),
+        ("查历史状态", "get_review_status", "已有复核状态为 PENDING_REVIEW"),
+        ("核验并审批 B001", "check_claims", "已完成财务复核"),
+        ("帮我付款", None, "只读问答不能付款"),
+    ]
+    questions = iter([q for q, _, _ in cases] + ["exit"])
+    scenarios = iter(cases)
+
+    class ChatProvider(LLMProvider):
+        async def _ensure_client(self):
+            self.hooks = {"request": [], "response": []}
+            return SimpleNamespace(_client=SimpleNamespace(event_hooks=self.hooks))
+
+        def get_default_model(self):
+            return "offline"
+
+        async def chat(self, messages, **kwargs):
+            # 只驱动本地计量钩子，不发送网络请求。
+            request = httpx.Request("POST", "https://open.bigmodel.cn/mock")
+            await self.hooks["request"][0](request)
+            await self.hooks["response"][0](httpx.Response(200, request=request, json={}))
+            if messages[-1]["role"] == "user":
+                question, tool, self.answer = next(scenarios)
+                assert messages[-1]["content"] == question
+                if tool:
+                    args = {"review_id": rid} if tool == "get_review_status" else {"batch_id": "B001"}
+                    call = ToolCallRequest("call_read", "mcp_expense_"+tool, args)
+                    return LLMResponse(content=None, tool_calls=[call], finish_reason="tool_calls")
+            else:
+                data = json.loads(messages[-1]["content"])
+                assert data.get("status") == "PENDING_REVIEW" or data.get("issue_count") == 3
+            return LLMResponse(content=self.answer)
+
+    monkeypatch.setattr(settings, "online_config", settings.ModelConfig)
+    monkeypatch.setattr(run_agent, "require_key", settings.ModelConfig)
+    monkeypatch.setattr(run_agent, "make_provider", lambda cfg: ChatProvider(provider_name="local"))
+    monkeypatch.setattr("builtins.input", lambda _: next(questions))
+    asyncio.run(demo.chat(path, "U1"))
+    header, *turns = capsys.readouterr().out.split("【模型回答，非业务回执】")
+    assert "只读问答" in header and len(turns) == len(cases)
+    for (_, tool, answer), turn in zip(cases, turns):
+        assert turn.strip().splitlines()[0] == answer
+        assert "【宿主】本轮未执行提交或财务复核" in turn
+        assert "check" in turn and "status" in turn
+        if tool:
+            target = rid if tool == "get_review_status" else "B001"
+            assert f"【宿主】本轮只读查询：{tool}({target})" in turn
+            assert ("（已有记录）" in turn) == (tool == "get_review_status")
+        else:
+            assert "业务事实未经核验" in turn and "本轮只读查询" not in turn
+    assert review_host.counts(path) == before
+    assert reviews.get_review_status(path, "U1", rid)["status"] == "PENDING_REVIEW"

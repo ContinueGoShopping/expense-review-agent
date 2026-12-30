@@ -231,6 +231,37 @@ def test_terminal_and_lost_response(db, api, headers, action, status):
     assert api.get(REVIEWS+"?status="+status, headers=headers["U1"]).json()[0]["version"] == 2
 
 
+def test_pending_reviews_across_material_versions(db, api, headers):
+    employee, finance = headers["U1"], headers["F1"]
+    old = submit(db)
+    old_url = f"{REVIEWS}/{old}"
+    original = api.get(old_url, headers=finance).json()
+    assert original["status"] == "PENDING_REVIEW" and len(original["issues"]) == 3
+    changed = api.patch(CLAIMS+"/BX102", headers=employee,
+                        json={"expected_version": 1, "materials_complete": True})
+    assert changed.json() == {"code": "UPDATED", "version": 2}
+
+    new = submit(db)
+    assert new != old
+    pending = api.get(REVIEWS+"?batch_id=B001&status=PENDING_REVIEW", headers=finance).json()
+    assert {row["review_id"] for row in pending} == {old, new}
+    body = {"expected_version": 1}
+    check(api.post(old_url+"/approve", headers=finance, json=body), 409, "MATERIAL_CHANGED")
+    approved = api.post(f"{REVIEWS}/{new}/approve", headers=finance, json=body)
+    assert approved.status_code == 200 and approved.json()["status"] == "REVIEWED"
+    assert approved.json()["snapshot_hash"] != original["snapshot_hash"]
+    assert len(approved.json()["issues"]) == 2
+    assert final(db, old) == [("PENDING_REVIEW", 1, None, None, None, None)]
+
+    returned = api.post(old_url+"/return", headers=finance, json={**body, "comment": "材料已更新"})
+    assert returned.status_code == 200 and returned.json()["status"] == "RETURNED"
+    history = api.get(old_url, headers=employee).json()
+    assert not history["materials_current"] and history["issues"] == original["issues"]
+    assert history["current_claims"] == approved.json()["current_claims"]
+    assert next(c for c in history["current_claims"] if c["claim_id"] == "BX102")["materials_complete"]
+    assert final(db, new)[0][0] == "REVIEWED"
+
+
 def test_rules(db, api, headers, monkeypatch):
     url = REVIEWS+"/"+submit(db)
     monkeypatch.setattr(reviews, "RULE_VERSION", "next")

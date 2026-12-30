@@ -8,10 +8,35 @@ from app.database import SERVICE_DB
 from scripts import service_setup
 
 
+def show_chat_reply(result, events, actor):
+    from app.telemetry import chain
+    from scripts.run_agent import show
+
+    # 只证明本轮查过哪些对象，不能据此为模型正文背书。
+    queries = []
+    for call in chain(result.messages, events, actor):
+        if not call["linked"]:
+            continue
+        tool, code = call["tool"], call["code"]
+        if tool in ("list_claims", "check_claims") and code == "OK":
+            queries.append(f"{tool}({call['args']['batch_id']})")
+        elif tool == "get_review_status" and code == "FOUND":
+            queries.append(f"get_review_status({call['args']['review_id']})（已有记录）")
+
+    # 模型输出限于一行，避免换行或终端控制字符混入宿主提示。
+    answer = "".join(c if c.isprintable() else " " for c in result.final_content)
+    show("【模型回答，非业务回执】", answer)
+    if queries:
+        print("【宿主】本轮只读查询：" + "、".join(queries) + "。模型解释仅供参考。")
+    else:
+        print("【宿主】未匹配到有效的只读查询结果，回答中的业务事实未经核验。")
+    print("【宿主】本轮未执行提交或财务复核。请用 check 核验材料，用 status 查询复核记录。")
+
+
 async def chat(path, actor):
     from app.telemetry import Budget, measured
     from scripts.review_agent import PROMPT, question, registry
-    from scripts.run_agent import make_provider, require_key, show
+    from scripts.run_agent import make_provider, require_key
 
     config = require_key()
     if config.model != "glm-4.5-flash":
@@ -33,7 +58,7 @@ async def chat(path, actor):
                 continue
             offset = len(budget.calls)
             provider = make_provider(cfg)
-            result, _ = await measured(
+            result, events = await measured(
                 provider, config.model, actor, path.parent,
                 lambda: question(cfg, tools, text, instruction, provider=provider), budget=budget)
             failed = result.error or result.stop_reason != "completed" or not result.final_content
@@ -41,7 +66,7 @@ async def chat(path, actor):
             if failure or len(budget.calls) == offset:
                 print("本题未得到有效回答", failure or "NO_REQUEST")
                 break
-            show("只读回答", result.final_content)
+            show_chat_reply(result, events, actor)
             print("本次累计模型请求", len(budget.calls))
     if budget.blocked:
         print("本次会话结束", budget.blocked)

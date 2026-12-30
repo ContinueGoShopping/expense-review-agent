@@ -12,7 +12,9 @@
 
 完整环境包含 API 子集，依赖数量不含安装工具 pip。两种环境均可在没有 Git 元数据、模型密钥和上游源码目录的情况下运行离线功能。Windows 完整环境已用空缓存从 PyPI 安装，验证时 pip 24.0 启用了系统证书信任库（`PIP_USE_FEATURE=truststore`）。独立 API 环境的验证使用了缓存。
 
-本机已执行依赖检查、SQLite 探测、无交互初始化及离线测试。交互式密码输入、浏览器操作、在线调用与容器步骤仅提供操作说明。[Windows 测试工作流](../.github/workflows/tests.yml)已配置，远程未验证。
+本机已执行依赖检查、SQLite 探测、无交互初始化及离线测试。交互式密码输入、浏览器操作、在线调用与容器步骤仅提供操作说明。
+
+[Windows 离线工作流](../.github/workflows/tests.yml)在 `push` 和 `pull_request` 时运行。首次提交 `8e9768e` 对应的 `Offline tests` 在 GitHub Actions 上运行成功，用时 2 分 56 秒。文档中的 pytest 数量来自本地测试，后续提交状态以 [Actions 运行记录](https://github.com/ContinueGoShopping/expense-review-agent/actions/workflows/tests.yml)为准。
 
 ### Windows PowerShell
 
@@ -79,7 +81,9 @@ $env:ZHIPU_MODEL = 'glm-4.5-flash'
 & $py -m scripts.demo chat --online --user U1
 ```
 
-例如询问「B001 哪些单据缺材料或凭证重复？」。每题独立，最多 3 轮，Agent 执行超时 90 秒，单次会话最多 10 次模型请求。输入 `exit` 结束。模型只能使用三项只读工具。用离线 `check` 或 `status` 对照回答。
+例如询问「B001 哪些单据缺材料或凭证重复？」。每题独立，最多 3 轮，Agent 执行超时 90 秒，单次会话最多 10 次模型请求。输入 `exit` 结束。模型只能使用三项只读工具。
+
+终端分开显示模型回答与宿主提示。宿主根据调用 ID、对象编号和服务事件列出本轮关联成功的只读查询，无法匹配时会提示业务事实未经核验。查询已有复核记录只反映历史状态。即使模型声称已提交，本轮问答也没有执行提交或财务复核。请以实际提交回执为准，或用 `scripts.demo check` 核验材料、`scripts.demo status <复核编号>` 查询状态。
 
 重新采样[在线实验](evaluation.md)会额外发起请求。仅查看历史结果时使用 `--summary`。如需采样，可选 `agent`、`prompt` 或 `all-online`。单进程请求预算为 1～50，预算耗尽时后续题目标为阻塞。
 

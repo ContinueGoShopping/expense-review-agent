@@ -23,7 +23,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 | 当前离线验证 | 规模与结果 | 验证内容 |
 | --- | --- | --- |
-| pytest | 125/125 | 规则、协议、权限、并发、回滚、恢复、配置、入口与脱敏结果复算 |
+| pytest | 128/128 | 规则、协议、权限、并发、回滚、恢复、配置、入口与脱敏结果复算 |
 | [offline](../evaluation/results/offline.json) | 24/24 | 4 项查询、5 项异常、3 项输入歧义、4 项权限、4 项确认、4 项历史状态 |
 | [fixed](../evaluation/results/fixed.json) | 8/8 | 已知意图与参数，通过 nanobot 注册表执行真实 MCP 工具 |
 | [rules](../evaluation/results/rules.json) | 8/8 | Python 规则与独立标准答案比对 |
@@ -59,7 +59,9 @@ $py = '.\.venv\Scripts\python.exe'
 | 10 线程，不同编号 | 10 | 5 × 10 | 50 / 45 | 5 / 0 |
 | 合计 | — | 150 | 150 / 135 | 15 / 0 |
 
-两组各 150 次成功、0 次错误。模拟组每轮 10 次 `INSERTED`，因此 **15 × (10 − 1) = 135**。业务组每轮 1 次 `CREATED`、9 次 `EXISTING`，总计创建 15 次、复用 135 次，留下 15 条主记录和 45 条明细，因此 **15 × (1 − 1) = 0**。复用同一条记录也算请求成功。
+业务组 15 轮共 150 次提交全部成功。每轮 1 次 `CREATED`、9 次 `EXISTING`，总计创建 15 条主记录、复用 135 次，留下 45 条明细。额外重复主记录为 **15 × (1 − 1) = 0**。复用已有记录也算请求成功。
+
+模拟组每轮 10 次普通插入全部成功，共写入 150 行。每轮只有一个业务键，因此额外重复行数由对照构造决定，为 **15 × (10 − 1) = 135**。
 
 可直接从[逐轮 JSON](../evaluation/results/idempotency.json)复算，不依赖预先汇总的数字。
 
@@ -121,6 +123,8 @@ T06 的三张同号凭证均被漏报，T08 多报一条缺材料。精确率为
 - 当前执行器对 `app/`、`scripts/`、`evaluation/` 的 Python 路径与规范化换行后的内容计算摘要，不覆盖依赖或运行环境。无 Git 元数据时新结果的 `revision.base` 留空。
 
 ## 单独检查并发与真实协议
+
+[离线 Agent 测试](../tests/test_portability.py)用本地模拟 Provider 驱动真实 nanobot AgentRunner 和 MCP stdio，核对工具集合、两轮回填、调用关联和只读提示。模拟回答用于验证宿主行为，不计入历史在线评测。
 
 ```powershell
 & $py -m pytest -q tests/test_concurrency.py::TestCompetition tests/test_http_workflow.py::test_competition
